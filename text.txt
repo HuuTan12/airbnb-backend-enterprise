@@ -1,0 +1,23 @@
+docker run -d --name database_airBNB_mql -p 3307:3306 -e MYSQL_ROOT_PASSWORD=1234 -e MYSQL_DATABASE=database_airBNB mysql:latest
+docker run -d --name airBNB_redis -p 6379:6379 redis:latest
+docker run -d --name elasticsearch -p 9200:9200 -p 9300:9300 -e "discovery.type=single-node" -e "xpack.security.enabled=false" elasticsearch:latest
+
+
+npm install express dotenv cors @prisma/client ioredis @elastic/elasticsearch bcryptjs jsonwebtoken zod multer express-rate-limit rate-limit-redis
+
+npm install -D prisma nodemon
+
+cài bộ test 
+npm i -D vitest supertest
+vitest: Bộ khung chạy test (Test Runner).
+
+supertest: Thư viện giả lập gửi request HTTP (GET, POST, PUT, DELETE) vào server Express mà không cần bật server thủ công.
+Mở file package.json, tìm đến phần "scripts" và sửa lại dòng "test":
+
+File app.js: Chứa toàn bộ cấu hình middleware, router (chỉ export default app, KHÔNG gọi app.listen).
+File server.js: Chỉ import app vào và gọi app.listen(PORT).
+
+triển khai CI gồm 3 bước
+Câu hỏi 1: Khi nào thì chạy? (Khối on)
+Câu hỏi 2: Chạy ở đâu? (Khối runs-on)
+Câu hỏi 3: Làm những bước gì? (Khối steps)
