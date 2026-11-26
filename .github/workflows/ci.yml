@@ -11,30 +11,63 @@ jobs:
     name: 🧪 Automated Testing & Build
     runs-on: ubuntu-latest
 
+    # 1. Khởi tạo dịch vụ MySQL và Redis trên máy ảo GitHub để chạy test
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: database_airBNB
+        ports:
+          - 3307:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: --health-cmd="redis-cli ping" --health-interval=10s --health-timeout=5s --health-retries=5
+
+    # 2. Truyền biến môi trường cho môi trường test trên GitHub Actions
+    env:
+      PORT: 3069
+      DATABASE_URL: "mysql://root:root@localhost:3307/database_airBNB"
+      REDIS_HOST: "localhost"
+      REDIS_PORT: 6379
+      ELASTICSEARCH_NODE: "http://localhost:9200"
+      ACCESS_TOKEN_SECRET: "airbnb_super_access_token_secret_key_2026"
+      ACCESS_TOKEN_EXPIRES: "15m"
+      REFRESH_TOKEN_SECRET: "airbnb_super_refresh_token_secret_key_2026"
+      REFRESH_TOKEN_EXPIRES: "7d"
+
     steps:
-      # 1. Checkout repository
+      # Bước 1: Kéo code từ GitHub về
       - name: 📥 Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Cài đặt Node.js 22 LTS
+      # Bước 2: Cài đặt Node.js 22 LTS
       - name: 🟢 Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: "npm"
 
-      # 3. Cài đặt thư viện dependencies
+      # Bước 3: Cài đặt thư viện npm sạch
       - name: 📦 Install Dependencies
         run: npm ci
 
-      # 4. Sinh Prisma Client
+      # Bước 4: Sinh Prisma Client cho Linux
       - name: 🗄️ Generate Prisma Client
         run: npx prisma generate
 
-      # 5. Chạy bộ kiểm thử tự động
+      # Bước 5: Đồng bộ bảng database vào MySQL của GitHub
+      - name: 🔄 Sync Database Schema
+        run: npx prisma db push
+
+      # Bước 6: Chạy kiểm thử tự động
       - name: 🧪 Run Automated Tests
         run: npm test
 
-      # 6. Kiểm tra build Docker image
+      # Bước 7: Kiểm tra đóng gói Docker image
       - name: 🐳 Verify Docker Build
         run: docker build -t airbnb-api-ci .
